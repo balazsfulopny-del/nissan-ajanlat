@@ -46,7 +46,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;font:15px/1.4 system-ui,Segoe UI,Roboto,Arial,sans-serif;background:Canvas;color:CanvasText}
 header{background:#0c0c0d;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:14px;border-bottom:3px solid #c3002f}
-#plb{margin-left:auto;text-align:right;cursor:pointer;max-width:48%;line-height:1.25;border:1px solid #fff3;border-radius:8px;padding:5px 9px;background:none;color:inherit;font:inherit}#plb b{display:block;font-size:12px;font-weight:600}#plb small{display:block;font-size:10.5px;letter-spacing:0;color:#9a9ea6}#plb.ok small{color:#7fc79a}#plb.new{border-color:#ff5a6e;background:rgba(195,0,47,.35)}#plb.new small{color:#fff;font-weight:600}#pld{display:none;max-width:900px;margin:10px auto 0;padding:10px 14px;border:1px solid #c3002f;border-radius:8px;background:rgba(195,0,47,.06)}#pld a{color:inherit}
+#plb{margin-left:auto;text-align:right;cursor:pointer;max-width:48%;line-height:1.25;border:1px solid #fff3;border-radius:8px;padding:5px 9px;background:none;color:inherit;font:inherit}#plb b{display:block;font-size:12px;font-weight:600}#plb small{display:block;font-size:10.5px;letter-spacing:0;color:#9a9ea6}#plb.ok small{color:#7fc79a}#plb.fr{border-color:#3fb768;box-shadow:0 0 0 1px #3fb768 inset}#plb.wh{border-color:#ffffffd9}#plb.old{border-color:#ff5a6e;background:rgba(195,0,47,.35)}#plb.old small{color:#fff;font-weight:600}#plb.new{border-color:#ff5a6e;background:rgba(195,0,47,.35)}#plb.new small{color:#fff;font-weight:600}#pld{display:none;max-width:900px;margin:10px auto 0;padding:10px 14px;border:1px solid #c3002f;border-radius:8px;background:rgba(195,0,47,.06)}#pld a{color:inherit}
 header img{height:42px}header b{font-size:16px}header small{display:block;color:#9a9ea6;font-size:11px;letter-spacing:.12em}
 nav{display:flex;gap:6px;padding:10px 16px 0;max-width:900px;margin:auto}
 nav button{flex:1;min-width:0;padding:10px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #8884;background:none;color:inherit;border-radius:8px 8px 0 0;font:inherit;cursor:pointer}
@@ -696,13 +696,17 @@ function oregTorol(){try{const hat=ymd(new Date(Date.now()-ORNAP*864e5)),re=/^\d
 setTimeout(oregTorol,2000);setInterval(oregTorol,6*36e5);
 
 /* v31: árlista dátuma a jobb felső sarokban, heti nissan.hu figyelés a Google kapcsolaton keresztül */
-const PLI={d:'2026.11.09',t:Date.parse('2026-11-23T00:00:00+01:00'),m:[['Qashqai','2026','2026.11.09'],['Qashqai','2025. nov','2026.11.09'],['X-Trail','2026','2026.09.24'],['X-Trail','2025','2026.09.24'],['Juke','2026','2026.11.09'],['Juke','2025','2026.09.24'],['Micra','','2026.11.09'],['Leaf','2026. okt','2026.11.09'],['Leaf','2026-os','2026.11.09']]};
+const PLI={d:'2026.11.09',t:Date.parse('2026-12-02T08:30:00+01:00'),m:[['Qashqai','2026','2026.11.09'],['Qashqai','2025. nov','2026.11.09'],['X-Trail','2026','2026.09.24'],['X-Trail','2025','2026.09.24'],['Juke','2026','2026.11.09'],['Juke','2025','2026.09.24'],['Micra','','2026.11.09'],['Leaf','2026. okt','2026.11.09'],['Leaf','2026-os','2026.11.09']]};
 const plFor=m=>{if(!m)return '';const r=PLI.m.find(([n,y])=>n===m.name&&String(m.my||'').indexOf(y)===0);return r?r[2]:''};
 const plCur=()=>{try{return plFor(M())}catch(e){return ''}};
-const plNew=k=>k&&k.items?Object.entries(k.items).filter(([u,x])=>+x.c>PLI.t):[];
+const plNew=k=>k&&k.items?Object.entries(k.items).filter(([u,x])=>+x.c>PLI.t&&!/townstar|interstar|primastar|navara/i.test(u+' '+(x.n||''))):[];
+/* árlista jelző színe: zöld = 24 órán belül frissítve/ellenőrizve, fehér = 1-7 nap, piros = teendő (új árlista) vagy 7 napnál régebbi */
+const plAge=k=>{const t=Math.max(+PLI.t||0,k&&!k.err?+k.t||0:0);return t?Date.now()-t:Infinity};
+const plSzin=(k,nw)=>{if(!gasOk())return '';if(nw.length)return 'new';const a=plAge(k);return a>7*864e5?'old':a<=864e5?'fr':'wh'};
 const fdS=t=>t?new Date(t).toLocaleDateString('hu-HU'):'';
 function plShow(){const el=$('plb');if(!el)return;const k=cfg.plChk||null,nw=plNew(k);let l2='',cls='';
  if(!gasOk())l2='';else if(!k)l2='nissan.hu: ellenőrzés folyamatban';else if(nw.length){l2='Új árlista a nissan.hu-n ('+nw.length+')';cls='new'}else if(k.err)l2='nissan.hu ellenőrzés nem sikerült';else{l2='nissan.hu ellenőrizve: '+fdS(k.t);cls='ok'}
+ {const sz=plSzin(k,nw);if(sz==='old'&&!nw.length){const a=plAge(k);l2=isFinite(a)?'Utolsó ellenőrzés '+Math.floor(a/864e5)+' napja':'Árlista ellenőrzés szükséges'}cls=(cls==='ok'&&sz!=='old'?'ok ':'')+sz}
  el.className=cls;el.firstChild.textContent='Árlista: '+(plCur()||'nincs rögzítve');el.lastChild.textContent=l2;el.lastChild.style.display=l2?'block':'none';if($('pld').style.display==='block')plDet()}
 function plDet(){const p=$('pld'),k=cfg.plChk||null,nw=plNew(k);p.innerHTML='';const h=document.createElement('p');h.style.margin='0 0 6px';
  h.textContent='A program árai: '+(plCur()?'a kiválasztott modellnél '+plCur()+' árlista':'a kiválasztott modell árlistájának dátuma nincs rögzítve')+'. '+(!gasOk()?'Az automatikus figyeléshez Google kapcsolat kell (Beállítások).':!k?'A nissan.hu ellenőrzése még nem futott le.':'Utolsó ellenőrzés a nissan.hu-n: '+fdS(k.t)+(k.err?' ('+k.err+')':''));p.appendChild(h);
@@ -712,10 +716,10 @@ function plDet(){const p=$('pld'),k=cfg.plChk||null,nw=plNew(k);p.innerHTML='';c
  else{const w=document.createElement('p');w.className='note';w.style.margin='0';w.textContent=k&&!k.err?'Nincs újabb árlista a nissan.hu-n, mint amiből a program dolgozik.':'';if(w.textContent)p.appendChild(w)}
  const a=document.createElement('a');a.href='https://www.nissan.hu/katalogus-arlista.html';a.target='_blank';a.rel='noopener';a.textContent='nissan.hu árlisták megnyitása';a.style.cssText='display:inline-block;margin-top:6px';p.appendChild(a);
  const c=document.createElement('button');c.className='s';c.textContent='Ellenőrzés most';c.style.marginLeft='12px';c.onclick=()=>plCheck(true);if(gasOk())p.appendChild(c)}
-async function plCheck(force){if(plCheck.busy)return;if(!gasOk()){plShow();return}const k=cfg.plChk;if(!force&&k&&Date.now()-(+k.at||0)<6*36e5){plShow();return}
+async function plCheck(force){if(plCheck.busy)return;if(!gasOk()){plShow();return}const k=cfg.plChk;if(!force&&k&&Date.now()-(+k.at||0)<(plAge(k)>7*864e5?30*60000:6*36e5)){plShow();return}
  plCheck.busy=1;if(force)msg('nissan.hu árlisták ellenőrzése…');try{const r=await gpostT({a:'arlista'},60000);if(r&&r.ok){const it={};Object.entries(r.items&&typeof r.items==='object'?r.items:{}).slice(0,40).forEach(([u,x])=>{if(typeof u==='string'&&x&&typeof x==='object')it[u.slice(0,300)]={n:String(x.n||'').slice(0,80),c:isFinite(+x.c)?+x.c:0}});cfg.plChk={t:isFinite(+r.t)?+r.t:0,err:String(r.err||'').slice(0,200),items:it,at:Date.now()};save();if(force)msg(plNew(cfg.plChk).length?'Új árlista van a nissan.hu-n':'Kész, nincs újabb árlista')}else if(force)msg('Az ellenőrzés nem sikerült'+(r&&r.err?': '+r.err:''))}catch(e){if(force)msg('Az ellenőrzés nem sikerült')}finally{plCheck.busy=0;plShow()}}
 fillPt=(f=>function(){const r=f.apply(this,arguments);try{plShow()}catch(e){}return r})(fillPt);$('mod').onchange=fillPt;$('plb').onclick=()=>{const p=$('pld');if(p.style.display==='block'){p.style.display='none'}else{plDet();p.style.display='block'}};
-plShow();setTimeout(()=>plCheck(false),2500);setInterval(()=>{if(document.visibilityState!=='hidden')plCheck(false)},6*36e5);
+plShow();setTimeout(()=>plCheck(false),2500);setInterval(()=>{if(document.visibilityState!=='hidden')plCheck(false)},30*60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')plCheck(false)});
 /* v32: szinkron indítása és kezelőfelülete */
 $('syn').onclick=()=>syNow(true);$('syon').onchange=()=>{const o=syGet();o.off=!$('syon').checked;sySet(o);syStat();if(!o.off)syNow(true)};$('t1').addEventListener('click',syStat);syStat();
 setTimeout(()=>syNow(false),1200);setInterval(()=>{if(document.visibilityState!=='hidden')syNow(false)},3*60000);
