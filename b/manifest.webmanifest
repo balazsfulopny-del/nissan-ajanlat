@@ -1,6 +1,6 @@
 {
- "name": "Nissan ajánlat (próba)",
- "short_name": "Nissan próba",
+ "name": "Nissan ajánlat",
+ "short_name": "Nissan",
  "description": "Nissan ajánlatkészítő (Nyitrai Autóház)",
  "start_url": "./",
  "scope": "./",
