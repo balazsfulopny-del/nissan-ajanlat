@@ -1,5 +1,5 @@
 /* Nissan ajánlat app: offline gyorsítótár. Az oldal mindig hálózatról jön, ha van net (így a frissítés azonnal megérkezik). */
-const C='nissan-b-v40.0-37c29d3a90',PRE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
+const C='nissan-b-v40.1-dfcd6cbd5d',PRE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(PRE.map(u=>c.add(new Request(u,{mode:u.startsWith('http')?'no-cors':'same-origin'})).catch(()=>{})))).then(()=>self.skipWaiting()))});
 /* csak a saját régi gyorsítótárait törli (nissan-b…) */
 const SAJAT=x=>x.startsWith('nissan-b');
